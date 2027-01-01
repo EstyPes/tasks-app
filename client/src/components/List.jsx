@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import Cards from './Cards.jsx';
+import DotMenu from './DotMenu.jsx';
 
-// One list. Click its name to rename it.
-export default function List({ list, onRename, onDelete, onError, clearError }) {
+// One list and its cards. Its title uses the board's color.
+// Click its name, or use the dot menu, to rename it.
+export default function List({ list, color, onRename, onDelete, onError, clearError }) {
   const [newName, setNewName] = useState(null); // null when not renaming
   const [saving, setSaving] = useState(false);
 
@@ -35,7 +38,7 @@ export default function List({ list, onRename, onDelete, onError, clearError }) 
     <li className="list">
       {newName === null ? (
         <div className="list-header">
-          <h2>
+          <h2 className={`title-${color}`}>
             <button
               className="list-name"
               title="Click to rename"
@@ -45,14 +48,31 @@ export default function List({ list, onRename, onDelete, onError, clearError }) 
               {list.name}
             </button>
           </h2>
-          <button
-            className="danger"
-            aria-label={`Delete list ${list.name}`}
-            disabled={saving}
-            onClick={handleDelete}
-          >
-            Delete
-          </button>
+          <DotMenu label={`Options for list ${list.name}`}>
+            {(close) => (
+              <>
+                <button
+                  disabled={saving}
+                  onClick={() => {
+                    close();
+                    setNewName(list.name);
+                  }}
+                >
+                  Rename
+                </button>
+                <button
+                  className="danger"
+                  disabled={saving}
+                  onClick={() => {
+                    close();
+                    handleDelete();
+                  }}
+                >
+                  Delete
+                </button>
+              </>
+            )}
+          </DotMenu>
         </div>
       ) : (
         <form
@@ -75,6 +95,13 @@ export default function List({ list, onRename, onDelete, onError, clearError }) 
           <button type="button" disabled={saving} onClick={() => setNewName(null)}>Cancel</button>
         </form>
       )}
+
+      <Cards
+        listId={list.id}
+        initialCards={list.cards}
+        onError={onError}
+        clearError={clearError}
+      />
     </li>
   );
 }

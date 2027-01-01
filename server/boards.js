@@ -9,7 +9,7 @@ const COLORS = ['blue', 'green', 'purple', 'red', 'orange', 'pink'];
 // Every new board starts with these lists.
 const STARTER_LISTS = ['To Do', 'Doing', 'Done'];
 
-// Stops the request if nobody is logged in. Also used in lists.js.
+// Stops the request if nobody is logged in. Also used in lists.js and cards.js.
 export function requireLogin(req, res, next) {
   if (!req.session.userId) return res.status(401).json({ error: 'Please log in.' });
   next();
@@ -18,11 +18,11 @@ export function requireLogin(req, res, next) {
 // Every board route needs a logged-in user.
 router.use(requireLogin);
 
-// Returns the trimmed name, or null if it isn't valid. Also used in lists.js.
-export function cleanName(name) {
+// Returns the trimmed name, or null if it isn't valid. Also used in lists.js and cards.js.
+export function cleanName(name, maxLength = 100) {
   if (typeof name !== 'string') return null;
   const trimmed = name.trim();
-  return trimmed.length >= 1 && trimmed.length <= 100 ? trimmed : null;
+  return trimmed.length >= 1 && trimmed.length <= maxLength ? trimmed : null;
 }
 
 const NAME_ERROR = 'Board name must be 1 to 100 characters.';

@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import List from './List.jsx';
 
 // All of a board's lists, side by side, with "Add a list" underneath.
-export default function Lists({ boardId, onLogout }) {
+export default function Lists({ boardId, color, onLogout }) {
   const [lists, setLists] = useState(null); // null until they've loaded
   const [newName, setNewName] = useState(null); // null when the add form is closed
   const [error, setError] = useState('');
@@ -41,7 +41,10 @@ export default function Lists({ boardId, onLogout }) {
   // These throw if the server says no, and List.jsx handles it.
   async function renameList(id, name) {
     const data = await api(`/lists/${id}`, { method: 'PATCH', body: { name } });
-    setLists((current) => current.map((list) => (list.id === id ? data.list : list)));
+    // The server only sends back the id and name, so keep the list's cards.
+    setLists((current) =>
+      current.map((list) => (list.id === id ? { ...list, ...data.list } : list))
+    );
   }
 
   async function deleteList(id) {
@@ -61,6 +64,7 @@ export default function Lists({ boardId, onLogout }) {
               <List
                 key={list.id}
                 list={list}
+                color={color}
                 onRename={renameList}
                 onDelete={deleteList}
                 onError={showError}
