@@ -1,6 +1,7 @@
 import express from 'express';
 import session from 'express-session';
 import authRoutes from './auth.js';
+import boardRoutes from './boards.js';
 
 const { SESSION_SECRET, PORT = 3001 } = process.env;
 if (!SESSION_SECRET) {
@@ -24,6 +25,7 @@ app.use(
 );
 
 app.use('/api', authRoutes);
+app.use('/api/boards', boardRoutes);
 
 // Express knows this is the error handler because it has four parameters.
 app.use((err, req, res, next) => {

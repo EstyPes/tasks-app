@@ -13,7 +13,9 @@ export async function api(path, { method = 'GET', body } = {}) {
 
   const data = await res.json().catch(() => null);
   if (!res.ok || !data) {
-    throw new Error(data?.error ?? "Can't reach the server. Is it running?");
+    const error = new Error(data?.error ?? "Can't reach the server. Is it running?");
+    error.status = res.status; // lets pages check for 401 (logged out)
+    throw error;
   }
   return data;
 }
