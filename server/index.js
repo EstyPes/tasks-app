@@ -3,6 +3,7 @@ import session from 'express-session';
 import authRoutes from './auth.js';
 import boardRoutes from './boards.js';
 import listRoutes from './lists.js';
+import cardRoutes from './cards.js';
 
 const { SESSION_SECRET, PORT = 3001 } = process.env;
 if (!SESSION_SECRET) {
@@ -28,6 +29,7 @@ app.use(
 app.use('/api', authRoutes);
 app.use('/api/boards', boardRoutes);
 app.use('/api', listRoutes); // has both /boards/:boardId/lists and /lists/:id
+app.use('/api', cardRoutes); // has both /lists/:listId/cards and /cards/:id
 
 // Express knows this is the error handler because it has four parameters.
 app.use((err, req, res, next) => {

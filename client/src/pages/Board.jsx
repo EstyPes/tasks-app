@@ -54,7 +54,12 @@ export default function Board({ onLogout }) {
 
   return (
     <main className="page">
-      <p><Link to="/">← All boards</Link></p>
+      <Link className="back-button" to="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12H5M11 6l-6 6 6 6" />
+        </svg>
+        All boards
+      </Link>
       {error && <p className="error" role="alert">{error}</p>}
       {!board && !error && <p>Loading...</p>}
 
@@ -104,7 +109,7 @@ export default function Board({ onLogout }) {
             </form>
           )}
 
-          <Lists key={board.id} boardId={board.id} onLogout={onLogout} />
+          <Lists key={board.id} boardId={board.id} color={board.color} onLogout={onLogout} />
         </>
       )}
     </main>

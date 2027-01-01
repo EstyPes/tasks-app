@@ -26,6 +26,20 @@ router.get('/boards/:boardId/lists', (req, res) => {
   const lists = db
     .prepare('SELECT id, name FROM lists WHERE board_id = ? ORDER BY id')
     .all(boardId);
+  const cards = db
+    .prepare(
+      `SELECT cards.id, cards.title, cards.list_id FROM cards
+       JOIN lists ON lists.id = cards.list_id
+       WHERE lists.board_id = ? ORDER BY cards.id`
+    )
+    .all(boardId);
+
+  // Put each card inside its list, so the page can load everything in one request.
+  for (const list of lists) {
+    list.cards = cards
+      .filter((card) => card.list_id === list.id)
+      .map(({ id, title }) => ({ id, title }));
+  }
   res.json({ lists });
 });
 
@@ -40,7 +54,7 @@ router.post('/boards/:boardId/lists', (req, res) => {
   const list = db
     .prepare('INSERT INTO lists (board_id, name) VALUES (?, ?) RETURNING id, name')
     .get(boardId, name);
-  res.status(201).json({ list });
+  res.status(201).json({ list: { ...list, cards: [] } }); // a new list has no cards yet
 });
 
 // A list belongs to a user through its board, so these only touch lists on the user's boards.
