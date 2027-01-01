@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { api } from './api.js';
 import AuthForm from './pages/AuthForm.jsx';
-import Welcome from './pages/Welcome.jsx';
+import Board from './pages/Board.jsx';
+import Boards from './pages/Boards.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -26,8 +27,12 @@ export default function App() {
       <Route
         path="/"
         element={
-          user ? <Welcome user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />
+          user ? <Boards user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />
         }
+      />
+      <Route
+        path="/boards/:id"
+        element={user ? <Board onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/login"

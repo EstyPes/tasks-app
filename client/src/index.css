@@ -65,3 +65,87 @@ button:disabled {
 .error {
   color: #ae2e24;
 }
+
+/* Boards */
+.page {
+  max-width: 60rem;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.page button {
+  width: auto;
+  margin-top: 0;
+}
+
+.page-header,
+.actions,
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.page-header h1 {
+  margin: 0 auto 0 0;
+}
+
+.inline-form input {
+  flex: 1;
+  min-width: 12rem;
+  max-width: 24rem;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.board-tile {
+  display: block;
+  height: 100%;
+  min-height: 6rem;
+  padding: 1rem;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.board-banner {
+  padding: 1rem;
+  color: white;
+  border-radius: 8px;
+}
+
+.board-banner h1 {
+  margin: 0;
+}
+
+.page .danger {
+  background: #c9372c;
+}
+
+.page .swatch {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.swatch[aria-pressed='true'] {
+  outline: 3px solid #172b4d;
+  outline-offset: 2px;
+}
+
+/* These come last so they win over the normal button color. */
+.board-blue { background: #0c66e4; }
+.board-green { background: #1f845a; }
+.board-purple { background: #6e5dc6; }
+.board-red { background: #c9372c; }
+.board-orange { background: #a54800; }
+.board-pink { background: #ae4787; }
