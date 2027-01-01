@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import { COLORS } from '../colors.js';
+import DotMenu from '../components/DotMenu.jsx';
 
-// Home page: shows all of the user's boards and a form to add one.
+// Home page: shows all of the user's boards, with a form to add one and a dot to change each color.
 export default function Boards({ user, onLogout }) {
   const [boards, setBoards] = useState(null); // null until they've loaded
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [savingColor, setSavingColor] = useState(false);
 
   function showError(err) {
     if (err.status === 401) onLogout(); // the session ended, so go back to login
@@ -26,12 +29,25 @@ export default function Boards({ user, onLogout }) {
     setSubmitting(true);
     try {
       const data = await api('/boards', { method: 'POST', body: { name } });
-      setBoards([...boards, data.board]);
+      setBoards((current) => [...current, data.board]);
       setName('');
     } catch (err) {
       showError(err);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function changeColor(id, color) {
+    setError('');
+    setSavingColor(true);
+    try {
+      const data = await api(`/boards/${id}`, { method: 'PATCH', body: { color } });
+      setBoards((current) => current.map((board) => (board.id === id ? data.board : board)));
+    } catch (err) {
+      showError(err);
+    } finally {
+      setSavingColor(false);
     }
   }
 
@@ -77,6 +93,26 @@ export default function Boards({ user, onLogout }) {
                 <Link className={`board-tile board-${board.color}`} to={`/boards/${board.id}`}>
                   {board.name}
                 </Link>
+                <DotMenu label={`Change color of ${board.name}`}>
+                  {(close) => (
+                    <div className="swatches" role="group" aria-label="Board color">
+                      {COLORS.map((color) => (
+                        <button
+                          key={color}
+                          className={`swatch board-${color}`}
+                          aria-label={color}
+                          title={color}
+                          aria-pressed={board.color === color}
+                          disabled={savingColor}
+                          onClick={() => {
+                            close();
+                            changeColor(board.id, color);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </DotMenu>
               </li>
             ))}
           </ul>

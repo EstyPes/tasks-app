@@ -6,14 +6,20 @@ const router = Router();
 // The client has a matching list in client/src/colors.js.
 const COLORS = ['blue', 'green', 'purple', 'red', 'orange', 'pink'];
 
-// Every board route needs a logged-in user.
-router.use((req, res, next) => {
+// Every new board starts with these lists.
+const STARTER_LISTS = ['To Do', 'Doing', 'Done'];
+
+// Stops the request if nobody is logged in. Also used in lists.js.
+export function requireLogin(req, res, next) {
   if (!req.session.userId) return res.status(401).json({ error: 'Please log in.' });
   next();
-});
+}
 
-// Returns the trimmed name, or null if it isn't valid.
-function cleanName(name) {
+// Every board route needs a logged-in user.
+router.use(requireLogin);
+
+// Returns the trimmed name, or null if it isn't valid. Also used in lists.js.
+export function cleanName(name) {
   if (typeof name !== 'string') return null;
   const trimmed = name.trim();
   return trimmed.length >= 1 && trimmed.length <= 100 ? trimmed : null;
@@ -30,13 +36,21 @@ router.get('/', (req, res) => {
   res.json({ boards });
 });
 
+// A transaction saves everything or nothing, so a board can't end up with only some of its lists.
+const createBoard = db.transaction((userId, name) => {
+  const board = db
+    .prepare('INSERT INTO boards (user_id, name) VALUES (?, ?) RETURNING id, name, color')
+    .get(userId, name);
+  const addList = db.prepare('INSERT INTO lists (board_id, name) VALUES (?, ?)');
+  for (const listName of STARTER_LISTS) addList.run(board.id, listName);
+  return board;
+});
+
 router.post('/', (req, res) => {
   const name = cleanName(req.body?.name);
   if (!name) return res.status(400).json({ error: NAME_ERROR });
 
-  const board = db
-    .prepare('INSERT INTO boards (user_id, name) VALUES (?, ?) RETURNING id, name, color')
-    .get(req.session.userId, name);
+  const board = createBoard(req.session.userId, name);
   res.status(201).json({ board });
 });
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { COLORS } from '../colors.js';
+import DotMenu from '../components/DotMenu.jsx';
+import Lists from '../components/Lists.jsx';
 
-// One board. Lists will go here in a later feature.
+// One board and its lists.
 export default function Board({ onLogout }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -23,25 +24,19 @@ export default function Board({ onLogout }) {
       .catch(showError);
   }, [id]);
 
-  // Saves a new name or color. Returns true if it worked.
-  async function save(changes) {
+  async function handleRename(event) {
+    event.preventDefault();
     setError('');
     setSaving(true);
     try {
-      const data = await api(`/boards/${id}`, { method: 'PATCH', body: changes });
+      const data = await api(`/boards/${id}`, { method: 'PATCH', body: { name: newName } });
       setBoard(data.board);
-      return true;
+      setNewName(null);
     } catch (err) {
       showError(err);
-      return false;
     } finally {
       setSaving(false);
     }
-  }
-
-  async function handleRename(event) {
-    event.preventDefault();
-    if (await save({ name: newName })) setNewName(null);
   }
 
   async function handleDelete() {
@@ -67,14 +62,34 @@ export default function Board({ onLogout }) {
         <>
           <header className={`board-banner board-${board.color}`}>
             <h1>{board.name}</h1>
+            <DotMenu label="Board options">
+              {(close) => (
+                <>
+                  <button
+                    disabled={saving}
+                    onClick={() => {
+                      close();
+                      setNewName(board.name);
+                    }}
+                  >
+                    Rename
+                  </button>
+                  <button
+                    className="danger"
+                    disabled={saving}
+                    onClick={() => {
+                      close();
+                      handleDelete();
+                    }}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
+            </DotMenu>
           </header>
 
-          {newName === null ? (
-            <div className="actions">
-              <button disabled={saving} onClick={() => setNewName(board.name)}>Rename</button>
-              <button className="danger" disabled={saving} onClick={handleDelete}>Delete</button>
-            </div>
-          ) : (
+          {newName !== null && (
             <form className="inline-form" onSubmit={handleRename}>
               <input
                 aria-label="Board name"
@@ -89,22 +104,7 @@ export default function Board({ onLogout }) {
             </form>
           )}
 
-          <div className="actions" role="group" aria-label="Board color">
-            <span>Color:</span>
-            {COLORS.map((color) => (
-              <button
-                key={color}
-                className={`swatch board-${color}`}
-                aria-label={color}
-                title={color}
-                aria-pressed={board.color === color}
-                disabled={saving}
-                onClick={() => save({ color })}
-              />
-            ))}
-          </div>
-
-          <p>Lists coming soon.</p>
+          <Lists key={board.id} boardId={board.id} onLogout={onLogout} />
         </>
       )}
     </main>
